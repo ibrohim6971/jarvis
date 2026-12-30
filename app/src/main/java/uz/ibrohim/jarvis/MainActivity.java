@@ -34,7 +34,18 @@ public class MainActivity extends Activity {
         add(box, "YouTube", "youtube");
         add(box, "Telegram", "telegram");
         setContentView(box);
-        tts = new TextToSpeech(this, status -> { });
+                tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS) {
+                text.setText("Ovoz dvigateli ishlamadi");
+                return;
+            }
+            if (tts.setLanguage(new Locale("uz", "UZ")) < 0) {
+                turk = true;
+                if (tts.setLanguage(new Locale("tr", "TR")) < 0) {
+                    text.setText("Turkcha ovozni o‘rnating");
+                }
+            }
+        });
     }
 
     private void add(LinearLayout box, String name, String command) {
@@ -92,9 +103,19 @@ public class MainActivity extends Activity {
         else say("Bu ilova topilmadi");
     }
 
+        private boolean turk = false;
+
     private void say(String message) {
         text.setText(message);
-        tts.speak(message, TextToSpeech.QUEUE_FLUSH, null, "jarvis");
+        String s = message;
+        if (turk) {
+            s = s.toLowerCase(Locale.ROOT)
+                 .replace("sh", "ş").replace("ch", "ç")
+                 .replaceAll("o[‘’ʻ']", "ö")
+                 .replaceAll("g[‘’ʻ']", "ğ")
+                 .replace("j", "c").replace("x", "h").replace("q", "k");
+        }
+        tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, "jarvis");
     }
 
     @Override
